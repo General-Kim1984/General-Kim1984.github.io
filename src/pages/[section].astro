@@ -21,8 +21,10 @@ const title = sections[section] || "文章归档";
       {section === "about" ? (
         <section class="panel info">
           <h1>关于我</h1>
+          {site.about ? <div class="about-text">{site.about}</div> : <>
           <p>{site.bio || "个人简介暂时留白。"}</p>
           <p>这里收录生活、旅行、学习、学业与工作，还有一些思考。</p>
+          </>}
           {posts.some(p => p.data.demo) && <p>标有「示例」的文章与配图仅供排版参考。</p>}
         </section>
       ) : section === "archive" ? (
@@ -59,6 +61,7 @@ const title = sections[section] || "文章归档";
   </main>
 </Layout>
 <style>
+  .about-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: clamp(20px, 1.5vw, 22px); line-height: 1.95; margin-top: 1em; }
   .info {
     padding: clamp(20px, 4vw, 50px);
   }

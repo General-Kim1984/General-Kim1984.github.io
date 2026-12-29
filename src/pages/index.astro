@@ -21,8 +21,8 @@ if (!picks.length) picks.push(...posts.slice(0, 3));
         <img class:list={["scenery", { sample: site.background === "/photos/4.webp" }]} src={site.background} fetchpriority="high" alt="" />
         <div class="wrap intro">
           <div class="kicker"><Send size={18} /> <span /> LIFE &amp; TRAVEL</div>
-          <h1>你好，欢迎来坐坐。</h1>
-          <p>记下平常的日子，也记下偶尔的远行。</p>
+          <h1>{site.welcome}</h1>
+          <p>{site.subtitle}</p>
         </div>
       </section>
     </main>
@@ -36,7 +36,7 @@ if (!picks.length) picks.push(...posts.slice(0, 3));
             "scenery",
             { sample: i === 0 && site.background === "/photos/4.webp" && (d.demo || !d.image || d.image === site.background) },
           ]}
-          src={(i === 0 && d.demo && site.background) || d.image || site.background}
+          src={(i === 0 && (d.demo || site.background !== "/photos/4.webp") && site.background) || d.image || site.background}
           fetchpriority={i === 0 ? "high" : "low"}
           alt=""
         />
@@ -88,6 +88,8 @@ if (!picks.length) picks.push(...posts.slice(0, 3));
     height: 100svh;
     min-height: 390px;
   }
+  .intro { overflow-wrap: anywhere; }
+  .intro > * { max-width: 100%; }
   .welcome .kicker { letter-spacing: .18em; }
   .welcome .intro { padding-top: 0; }
   .welcome .intro h1 { font-size: clamp(28px, 7.65vw, 68px); }

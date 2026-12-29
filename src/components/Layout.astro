@@ -35,7 +35,7 @@ const { title, active = "", home = false } = Astro.props;
             <circle cx="36" cy="8" r="5" fill="currentColor" stroke="none" />
             <path d="M2 28 20 5l14 17 6-8 13 14H2m10-13 7 2 3-5 5 2M8 33h31m5 0h3" />
           </svg>
-          {site.name || "Journal"}
+          <span>{site.name || "Journal"}</span>
         </a>
         <nav id="nav">
           {Object.entries({ home: "首页", ...sections }).map(([k, v]) => (

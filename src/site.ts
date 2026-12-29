@@ -1,11 +1,5 @@
-export const site = {
-  name: "",
-  author: "",
-  bio: "",
-  avatar: "/photos/30.webp",
-  background: "/photos/4.webp",
-  featured: ["year", "road", "evening"],
-};
+import settings from "./site-settings.json";
+export const site = { ...settings, featured: settings.featured as string[] };
 export const sections = {
   life: "生活",
   travel: "旅行",

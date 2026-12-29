@@ -745,3 +745,11 @@ input {
     scroll-behavior: auto !important;
   }
 }
+
+.brand { min-width: 0; margin-right: 12px; }
+.brand svg, .tools, nav { flex-shrink: 0; }
+.brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile p { margin: -5px 10% 22px; color: var(--sub); line-height: 1.75; }
+.profile p, .profile h2, footer span { overflow-wrap: anywhere; }
+.profile h2 { padding: 0 12px; }
+footer.wrap { flex-wrap: wrap; }
