@@ -1,0 +1,92 @@
+---
+import Layout from "../components/Layout.astro";
+import Sidebar from "../components/Sidebar.astro";
+import Cards from "../components/Cards.astro";
+import { sections, site, date } from "../site";
+import { getSortedPosts } from "../posts";
+export function getStaticPaths() {
+  return [...Object.keys(sections), "archive"].map((section) => ({
+    params: { section },
+  }));
+}
+const { section } = Astro.params;
+const posts = await getSortedPosts();
+const title = sections[section] || "文章归档";
+---
+
+<Layout title={title} active={section}>
+  <main class="wrap body">
+    <Sidebar />
+    <div>
+      {section === "about" ? (
+        <section class="panel info">
+          <h1>关于我</h1>
+          <p>{site.bio || "个人简介暂时留白。"}</p>
+          <p>这里收录生活、旅行、学习、学业与工作，还有一些思考。</p>
+          {posts.some(p => p.data.demo) && <p>标有「示例」的文章与配图仅供排版参考。</p>}
+        </section>
+      ) : section === "archive" ? (
+        <section class="panel info" id="categories">
+          <h1>文章归档</h1>
+          <div class="tags">
+            {Object.entries(sections)
+              .slice(0, -1)
+              .map(([s, t]) => (
+                <a href={"/" + s + "/"}>{t}</a>
+              ))}
+          </div>
+          <p id="filter"></p>
+          {!posts.length && <p>还没有公开的文章。</p>}
+          {posts.map((p) => (
+            <a
+              class="line"
+              href={"/posts/" + p.slug + "/"}
+              data-tags={JSON.stringify(p.data.tags)}
+            >
+              <time>{date(p.data.published)}</time>
+              {p.data.title}
+            </a>
+          ))}
+        </section>
+      ) : (
+        <Cards
+          title={title}
+          english=""
+          posts={posts.filter((p) => p.data.category === title)}
+        />
+      )}
+    </div>
+  </main>
+</Layout>
+<style>
+  .info {
+    padding: clamp(20px, 4vw, 50px);
+  }
+  p {
+    margin: 20px 0;
+  }
+  .line {
+    display: flex;
+    gap: 22px;
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+  }
+  .line:hover,
+  time {
+    color: var(--blue);
+  }
+</style>
+<script>
+  const tag = new URLSearchParams(location.search).get("tag");
+  const filter = document.getElementById("filter");
+  if (tag && filter) {
+    filter.textContent = "# " + tag + "　";
+    const clear = document.createElement("a");
+    clear.href = "/archive/";
+    clear.textContent = "清除筛选 ×";
+    filter.append(clear);
+    document
+      .querySelectorAll<HTMLElement>("[data-tags]")
+      .forEach((a) => (a.hidden = !JSON.parse(a.dataset.tags!).includes(tag)));
+  }
+</script>

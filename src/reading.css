@@ -1,0 +1,263 @@
+.prose p:has(> img + img){display:flex;gap:10px;align-items:center}
+.prose p:has(> img + img) img{flex:1;min-width:0;aspect-ratio:4/3;object-fit:cover}
+#progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  background: #72b1c7;
+  z-index: 6;
+}
+.reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 235px;
+  align-items: start;
+  gap: 28px;
+  margin-top: 30px;
+}
+.cover {
+  width: 100%;
+  height: clamp(220px, 24vw, 370px);
+  object-fit: cover;
+}
+.page {
+  padding: 42px 5.6% 65px;
+  max-width: 960px;
+  margin: auto;
+}
+.details {
+  font-size: 15px;
+  color: var(--sub);
+}
+.details span {
+  float: right;
+  background: var(--pale);
+  padding: 2px 12px;
+  border-radius: 6px;
+  color: var(--blue);
+}
+.page h1 {
+  font-size: clamp(30px, 3vw, 43px);
+  line-height: 1.45;
+  margin: 15px 0 12px;
+}
+.prose {
+  font-size: 21px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 9px;
+}
+.prose p {
+  margin: 1.15em 0;
+}
+.prose h2 {
+  margin: 1.8em 0 0.6em;
+  font-size: 1.41em;
+  line-height: 1.5;
+}
+.prose h3 {
+  margin-top: 1.5em;
+}
+.prose img {
+  width: 100%;
+  cursor: zoom-in;
+  border-radius: 12px;
+  height: auto;
+  max-height: 85vh;
+  object-fit: contain;
+}
+.prose figure {
+  margin: 1.8em 0;
+}
+.prose figcaption {
+  text-align: center;
+  font-size: 15px;
+  color: var(--sub);
+  margin-top: 8px;
+}
+.prose .gallery {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 10px;
+}
+.gallery img {
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 4/3;
+}
+.gallery.mosaic {
+  grid-template-columns: 1.55fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.gallery.mosaic img:first-child {
+  grid-row: span 2;
+  aspect-ratio: 1;
+}
+.prose blockquote {
+  margin: 28px 0;
+  border-left: 4px solid var(--blue);
+  background: var(--pale);
+  padding: 1px 24px;
+}
+.prose a,
+.neighbors {
+  color: var(--blue);
+}
+.neighbors {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 30px;
+  border-top: 1px solid var(--line);
+  padding-top: 25px;
+  gap: 15px;
+}
+.prose pre,
+.prose table,
+.katex-display {
+  display: block;
+  overflow: auto;
+}
+.prose pre {
+  padding: 18px;
+  font-size: 16px;
+  border-radius: 10px;
+}
+.prose table {
+  border-collapse: collapse;
+}
+.prose td,
+.prose th {
+  padding: 7px 18px;
+  border: 1px solid var(--line);
+}
+.toc {
+  position: sticky;
+  top: 24px;
+  padding: 23px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.toc a {
+  display: block;
+  font-size: 15px;
+  color: var(--sub);
+  padding: 7px 0;
+}
+.toc a.sub {
+  padding-left: 13px;
+}
+.toc a.active,
+.toc a:hover {
+  color: var(--blue);
+  font-weight: bold;
+}
+.toc h3 {
+  margin-bottom: 12px;
+}
+.toc a:last-child {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 16px;
+}
+.mobileToc {
+  display: none;
+}
+#lightbox {
+  background: transparent;
+  color: white;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  text-align: center;
+}
+#lightbox::backdrop {
+  background: #060d12ee;
+}
+#lightbox img {
+  width: 100%;
+  height: 82vh;
+  object-fit: contain;
+}
+#lightbox button {
+  position: fixed;
+  padding: 11px;
+  background: #17212699;
+  border-radius: 50%;
+  right: 3%;
+  top: 48%;
+}
+#lightbox button:first-child {
+  top: 3%;
+}
+#lightbox button:nth-child(2) {
+  left: 3%;
+  right: auto;
+}
+#lightbox div {
+  padding-top: 12px;
+}
+@media (max-width: 1000px) {
+  .reader {
+    display: block;
+    max-width: 900px;
+  }
+  .mobileToc {
+    display: block;
+    bottom: 88px;
+  }
+  .toc {
+    display: none;
+    position: fixed;
+    bottom: 148px;
+    right: 16px;
+    top: auto;
+    box-shadow: 0 4px 28px #1d3b4933;
+    max-height: 58vh;
+    z-index: 5;
+  }
+  .toc.open {
+    display: block;
+  }
+}
+@media (max-width: 650px) {
+  .reader.wrap {
+    width: 100%;
+    margin-top: 0;
+  }
+  .reader article {
+    border-radius: 0;
+  }
+  .page {
+    padding: 26px 5%;
+  }
+  .prose {
+    font-size: 20px;
+    line-height: 1.88;
+  }
+  .prose .gallery {
+    gap: 5px;
+  }
+  .gallery img {
+    border-radius: 6px;
+  }
+  .details {
+    font-size: 14px;
+  }
+  .prose figure {
+    margin: 1.3em 0;
+  }
+  .prose h2 {
+    font-size: 1.28em;
+  }
+  #lightbox button {
+    top: auto;
+    bottom: 3%;
+  }
+  #lightbox button:first-child {
+    bottom: auto;
+  }
+}

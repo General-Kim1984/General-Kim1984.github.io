@@ -1,0 +1,111 @@
+---
+import Layout from "../components/Layout.astro";
+import Sidebar from "../components/Sidebar.astro";
+import Cards from "../components/Cards.astro";
+import { ChevronLeft, ChevronRight, ArrowRight, Bookmark, Send } from "@lucide/astro";
+import { getSortedPosts } from "../posts";
+import { site, date } from "../site";
+const posts = await getSortedPosts();
+const picks = posts
+  .filter((p) => site.featured.includes(p.slug))
+  .sort(
+    (a, b) => site.featured.indexOf(a.slug) - site.featured.indexOf(b.slug),
+  );
+if (!picks.length) picks.push(...posts.slice(0, 3));
+---
+
+<Layout title="首页" home>
+  {!posts.length ? (
+    <main class="hero welcome">
+      <section>
+        <img class:list={["scenery", { sample: site.background === "/photos/4.webp" }]} src={site.background} fetchpriority="high" alt="" />
+        <div class="wrap intro">
+          <div class="kicker"><Send size={18} /> <span /> LIFE &amp; TRAVEL</div>
+          <h1>你好，欢迎来坐坐。</h1>
+          <p>记下平常的日子，也记下偶尔的远行。</p>
+        </div>
+      </section>
+    </main>
+  ) : (
+  <>
+  <div class="hero">
+    {picks.map(({ data: d, slug }, i) => (
+      <section hidden={!!i}>
+        <img
+          class:list={[
+            "scenery",
+            { sample: i === 0 && site.background === "/photos/4.webp" && (d.demo || !d.image || d.image === site.background) },
+          ]}
+          src={(i === 0 && d.demo && site.background) || d.image || site.background}
+          fetchpriority={i === 0 ? "high" : "low"}
+          alt=""
+        />
+        <div class="wrap intro">
+          <div class="kicker">
+            <Bookmark size={16} fill="currentColor" />
+            精选文章 <span /> {d.category} <b>·</b> {date(d.published)}
+          </div>
+          <h1>
+            <a href={"/posts/" + slug + "/"}>{d.title}</a>
+          </h1>
+          <p>{d.description}</p>
+          <a class="read" href={"/posts/" + slug + "/"}>
+            阅读全文 <ArrowRight size={18} />
+          </a>
+        </div>
+      </section>
+    ))}
+    {picks.length > 1 && (
+      <div class="wrap remote">
+        <div class="counter">
+          <strong>01</strong>
+          <span>
+            <b></b>
+          </span>
+          {String(picks.length).padStart(2, "0")}
+        </div>
+        <button aria-label="上一篇精选">
+          <ChevronLeft />
+        </button>
+        <button aria-label="下一篇精选">
+          <ChevronRight />
+        </button>
+      </div>
+    )}
+  </div>
+  <main class="wrap body">
+    <Sidebar />
+    <div>
+      <Cards posts={posts} />
+    </div>
+  </main>
+  </>
+  )}
+</Layout>
+<style>
+  .hero.welcome, .hero.welcome section {
+    height: 100vh;
+    height: 100svh;
+    min-height: 390px;
+  }
+  .welcome .kicker { letter-spacing: .18em; }
+  .welcome .intro { padding-top: 0; }
+  .welcome .intro h1 { font-size: clamp(28px, 7.65vw, 68px); }
+  .welcome .intro p { font-size: clamp(14px, 4vw, 19px); line-height: 1.9; }
+</style>
+<script>
+  const slides = document.querySelectorAll<HTMLElement>(".hero section");
+  let index = 0;
+  document.querySelectorAll<HTMLButtonElement>(".remote button").forEach(
+    (btn, i) =>
+      (btn.onclick = () => {
+        index = (index + (i ? 1 : -1) + slides.length) % slides.length;
+        slides.forEach((s, n) => (s.hidden = n !== index));
+        document.querySelector(".counter strong")!.textContent = String(
+          index + 1,
+        ).padStart(2, "0");
+        document.querySelector<HTMLElement>(".counter b")!.style.width =
+          (100 * (index + 1)) / slides.length + "%";
+      }),
+  );
+</script>

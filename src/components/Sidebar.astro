@@ -1,0 +1,61 @@
+---
+import { site } from "../site";
+import { getSortedPosts, getTagList } from "../posts";
+import { ArrowUpRight, Tags, Archive, Send } from "@lucide/astro";
+const posts = await getSortedPosts(),
+  tags = await getTagList();
+---
+
+<aside>
+  <section class="panel profile">
+    <div class="portrait">
+      <svg
+        class="trail"
+        viewBox="0 0 300 90"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-dasharray="5 5"
+      >
+        <path d="M-4 63Q26 28 61 43C96 64 41 82 46 52Q50 35 114 60T253 25" />
+      </svg>
+      <Send class="plane" size={28} />
+      <img src={site.avatar} alt="" />
+    </div>
+    <h2>{site.author || "关于我"}</h2>
+    {site.bio && <p>{site.bio}</p>}
+    <div class="stats">
+      <a href="/archive/">
+        <b>{posts.length}</b>文章
+      </a>
+      <a href="/archive/#categories">
+        <b>{new Set(posts.map((p) => p.data.category)).size}</b>分类
+      </a>
+      <a href={tags.length ? "#tags" : "/archive/"}>
+        <b>{tags.length}</b>标签
+      </a>
+    </div>
+    <a class="about" href="/about/">
+      个人简介 <ArrowUpRight size={17} />
+    </a>
+  </section>
+  {tags.length > 0 && <section class="panel tagBox" id="tags">
+    <h3>
+      <Tags size={20} />
+      热门标签
+    </h3>
+    <div class="tags">
+      {tags
+        .sort((a, b) => b.count - a.count)
+        .map((t) => (
+          <a href={"/archive/?tag=" + encodeURIComponent(t.name)}># {t.name}</a>
+        ))}
+    </div>
+  </section>}
+  <a class="panel tagBox" href="/archive/">
+    <h3>
+      <Archive size={20} />
+      文章归档
+    </h3>
+  </a>
+</aside>

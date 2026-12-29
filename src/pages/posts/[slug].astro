@@ -1,0 +1,86 @@
+---
+import Layout from "../../components/Layout.astro";
+import { getSortedPosts } from "../../posts";
+import { date, stats } from "../../site";
+import { List, ChevronLeft, ChevronRight, X } from "@lucide/astro";
+import "katex/dist/katex.min.css";
+import "../../reading.css";
+export async function getStaticPaths() {
+  return (await getSortedPosts()).map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+const { post } = Astro.props;
+const { data: d } = post,
+  { Content, headings } = await post.render(),
+  { count, minutes } = stats(post.body);
+---
+
+<Layout title={d.title}>
+  <div id="progress"></div>
+  <main class="reader wrap">
+    <article class="panel">
+      <img class="cover" alt="" src={d.image} />
+      <div class="page">
+        <div class="details">
+          {d.category}　 /　 {date(d.published)}{" "}
+          {d.demo && <span>排版示例</span>}
+        </div>
+        <h1>{d.title}</h1>
+        <div class="details">
+          {count.toLocaleString("zh-CN")} 字　·　约 {minutes} 分钟
+        </div>
+        <div class="prose">
+          <Content />
+        </div>
+        <div class="tags">
+          {d.tags.map((t) => (
+            <a href={"/archive/?tag=" + encodeURIComponent(t)}># {t}</a>
+          ))}
+        </div>
+        <div class="neighbors">
+          {d.prevSlug && (
+            <a href={"/posts/" + d.prevSlug + "/"}>← {d.prevTitle}</a>
+          )}
+          {d.nextSlug && (
+            <a href={"/posts/" + d.nextSlug + "/"}>{d.nextTitle} →</a>
+          )}
+        </div>
+      </div>
+    </article>
+    <aside class="panel toc" id="toc">
+      <h3>
+        <List />
+        文章目录
+      </h3>
+      {headings
+        .filter((h) => h.depth < 4)
+        .map((h) => (
+          <a class:list={{ sub: h.depth === 3 }} href={"#" + h.slug}>
+            {h.text}
+          </a>
+        ))}
+      <a href="/">← 回到首页</a>
+    </aside>
+    <button class="mobileToc" aria-label="文章目录" aria-expanded="false">
+      <List />
+    </button>
+  </main>
+  <dialog id="lightbox">
+    <button aria-label="关闭大图">
+      <X />
+    </button>
+    <button aria-label="上一张">
+      <ChevronLeft />
+    </button>
+    <img alt="" />
+    <button aria-label="下一张">
+      <ChevronRight />
+    </button>
+    <div></div>
+  </dialog>
+  <script>
+    import "../../read";
+  </script>
+</Layout>

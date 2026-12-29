@@ -1,0 +1,67 @@
+---
+import {
+  CalendarDays,
+  Clock3,
+  LayoutGrid,
+  Rows2,
+  ArrowUpRight,
+} from "@lucide/astro";
+import { date, stats } from "../site";
+const { posts, title = "最新文章", english = "Latest" } = Astro.props;
+---
+
+<div class="heading">
+  <h2>{title}</h2>
+  <i>{english}</i>
+  {posts.length > 0 && <div class="switch">
+    <button id="grid" aria-label="网格视图">
+      <LayoutGrid size={18} />
+    </button>
+    <button id="rows" aria-label="列表视图">
+      <Rows2 size={18} />
+    </button>
+  </div>}
+</div>
+{!posts.length && <p>这个栏目还没有文章。</p>}
+<div id="cards">
+  {posts.map(({ data: d, slug, body }) => (
+    <a class="panel card" href={"/posts/" + slug + "/"}>
+      <div class="thumb">
+        <img src={d.image} alt="" loading="lazy" />
+        <span>
+          <em></em>
+          {d.category}
+        </span>
+      </div>
+      <div class="copy">
+        <div class="meta">
+          <CalendarDays />
+          {date(d.published)} <Clock3 />
+          {stats(body).minutes} 分钟
+        </div>
+        <h2>{d.title}</h2>
+        <p>{d.description}</p>
+        <div class="end">
+          {d.demo && <small>示例</small>}
+          {d.tags.map((t) => (
+            <small>#{t}</small>
+          ))}
+          <ArrowUpRight size={18} />
+        </div>
+      </div>
+    </a>
+  ))}
+</div>
+<script>
+  function setView(mode: string) {
+    localStorage.view = mode;
+    document.querySelector("#cards")!.classList.toggle("rows", mode === "rows");
+    for (const btn of document.querySelectorAll<HTMLButtonElement>(
+      ".switch button",
+    )) {
+      btn.setAttribute("aria-pressed", String(btn.id === mode));
+      btn.onclick = () => setView(btn.id);
+    }
+  }
+  setView(localStorage.view || "grid");
+</script>

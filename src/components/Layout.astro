@@ -1,0 +1,134 @@
+---
+import { Moon, Sun, Search, Menu, X, ArrowUp } from "@lucide/astro";
+import { site, sections } from "../site";
+import "../style.css";
+const { title, active = "", home = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <link rel="icon" href="/mark.svg" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title} · {site.name || 'Journal'}</title>
+    <script is:inline>
+      document.documentElement.classList.toggle(
+        "dark",
+        localStorage.theme === "dark",
+      );
+    </script>
+  </head>
+  <body class:list={{ home }}>
+    <header>
+      <div class="wrap bar">
+        <a href="/" class="brand" aria-label="首页">
+          <svg
+            viewBox="0 0 55 36"
+            width="50"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <circle cx="36" cy="8" r="5" fill="currentColor" stroke="none" />
+            <path d="M2 28 20 5l14 17 6-8 13 14H2m10-13 7 2 3-5 5 2M8 33h31m5 0h3" />
+          </svg>
+          {site.name || "Journal"}
+        </a>
+        <nav id="nav">
+          {Object.entries({ home: "首页", ...sections }).map(([k, v]) => (
+            <a
+              aria-current={
+                active === k || (home && k === "home") ? "page" : undefined
+              }
+              href={k === "home" ? "/" : "/" + k + "/"}
+            >
+              {v}
+            </a>
+          ))}
+        </nav>
+        <div class="tools">
+          <button aria-label="搜索文章" id="search">
+            <Search />
+          </button>
+          <button aria-label="切换明暗模式" id="theme">
+            <Moon />
+            <Sun />
+          </button>
+          <button id="menu" aria-label="导航菜单" aria-expanded="false">
+            <Menu />
+          </button>
+        </div>
+      </div>
+    </header>
+    <slot />
+    <footer class="wrap">
+      <span>© {site.author || "Journal"}</span>
+      <a href="/archive/">文章归档</a>
+      <small>Astro · Fuwari</small>
+    </footer>
+    <dialog id="finder">
+      <form method="dialog">
+        <Search />
+        <input placeholder="搜索标题、标签或正文" aria-label="搜索" autofocus />
+        <button aria-label="关闭">
+          <X />
+        </button>
+      </form>
+      <div id="results"></div>
+    </dialog>
+    <button id="topBtn" hidden aria-label="回到顶部">
+      <ArrowUp />
+    </button>
+    <script>
+      const by = (s: string) => document.getElementById(s)!;
+      by("theme").onclick = () =>
+        (localStorage.theme = document.documentElement.classList.toggle("dark")
+          ? "dark"
+          : "light");
+      by("menu").onclick = () =>
+        by("menu").setAttribute(
+          "aria-expanded",
+          String(by("nav").classList.toggle("open")),
+        );
+      const modal = by("finder") as HTMLDialogElement,
+        input = modal.querySelector("input")!;
+      let entries: { title: string; slug: string; words: string }[] = [];
+      function search() {
+        const list = by("results");
+        list.replaceChildren();
+        for (const p of entries.filter((p) =>
+          p.words.includes(input.value.trim().toLowerCase()),
+        )) {
+          const a = document.createElement("a");
+          a.href = "/posts/" + p.slug + "/";
+          a.textContent = p.title;
+          list.append(a);
+        }
+        if (!list.children.length)
+          list.textContent = "没找到相关文章，试试其他关键词。";
+      }
+      input.oninput = search;
+      by("search").onclick = async () => {
+        modal.showModal();
+        input.focus();
+        try {
+          entries = await fetch("/search.json").then((r) => r.json());
+          search();
+        } catch {
+          by("results").textContent = "暂时无法加载，请重新打开搜索。";
+        }
+      };
+      modal.onclick = (e) => {
+        if (e.target === modal) modal.close();
+      };
+      window.addEventListener(
+        "scroll",
+        () => (by("topBtn").hidden = scrollY < 600),
+      );
+      by("topBtn").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+    </script>
+  </body>
+</html>
