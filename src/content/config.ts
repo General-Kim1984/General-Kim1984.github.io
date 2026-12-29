@@ -3,6 +3,7 @@ import { defineCollection, z } from "astro:content";
 const postsCollection = defineCollection({
   schema: z.object({
     title: z.string(),
+    sealed: z.string().optional(),
     demo: z.boolean().default(false),
     published: z.date(),
     updated: z.date().optional(),

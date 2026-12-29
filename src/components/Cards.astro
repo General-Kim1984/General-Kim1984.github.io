@@ -37,7 +37,7 @@ const { posts, title = "最新文章", english = "Latest" } = Astro.props;
         <div class="meta">
           <CalendarDays />
           {date(d.published)} <Clock3 />
-          {stats(body).minutes} 分钟
+          {d.sealed ? "需密码" : stats(body).minutes+" 分钟"}
         </div>
         <h2>{d.title}</h2>
         <p>{d.description}</p>

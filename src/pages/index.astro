@@ -50,7 +50,7 @@ if (!picks.length) picks.push(...posts.slice(0, 3));
           </h1>
           <p>{d.description}</p>
           <a class="read" href={"/posts/" + slug + "/"}>
-            阅读全文 <ArrowRight size={18} />
+            {d.sealed ? "解锁阅读" : "阅读全文"} <ArrowRight size={18} />
           </a>
         </div>
       </section>

@@ -28,7 +28,10 @@ const { data: d } = post,
           {d.demo && <span>排版示例</span>}
         </div>
         <h1>{d.title}</h1>
-        <div class="details">
+        {d.sealed && <section class="gate" data-seal={d.sealed} data-post={post.slug}>
+          <form id="unlock"><label for="pass">这篇文章需要密码才能阅读</label><div><input type="password" id="pass" autocomplete="off" required placeholder="输入文章密码"/><button>解锁阅读</button></div><label><input type="checkbox" id="remember"/> 在此设备记住解锁状态</label><p role="status"></p></form>
+          <button id="relock" hidden>重新上锁并忘记此设备</button></section>}
+        <div class="details" id="length" hidden={!!d.sealed}>
           {count.toLocaleString("zh-CN")} 字　·　约 {minutes} 分钟
         </div>
         <div class="prose">
@@ -82,5 +85,17 @@ const { data: d } = post,
   </dialog>
   <script>
     import "../../read";
+    import "../../unlock";
   </script>
 </Layout>
+
+<style>
+.gate {margin: 25px 0;color:var(--sub)}
+.gate form {display:grid; gap:16px; max-width:440px; padding:24px; background:var(--bg); border-radius:16px}
+.gate form div {display:flex;gap:8px;flex-wrap:wrap}
+.gate input[type=password] {border:1px solid var(--line);padding:12px;background:var(--card);color:var(--ink);border-radius:9px;min-width:0;flex:1 1 160px;font-size:16px}
+.gate button {border-radius:9px;background:#326e85;color:white;padding:12px 16px;font-size:15px}
+.gate form p:empty {display:none}
+.gate label {font-size:16px}
+.gate input[type=checkbox] {accent-color:var(--blue);width:16px;height:16px;vertical-align:middle}
+</style>

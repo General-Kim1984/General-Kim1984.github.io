@@ -8,7 +8,7 @@ function openMenu(open: boolean) {
 }
 toggle.onclick = () => openMenu(!toc.classList.contains("open"));
 toc.onclick = () => openMenu(false);
-const items = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+let items = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
 const key = "read:" + location.pathname;
 const progress = $("#progress");
 let last = scrollY;
@@ -44,10 +44,10 @@ addEventListener("load", () => {
   track();
   document.body.classList.remove("down");
 });
-const box = $<HTMLDialogElement>("#lightbox"),
-  photos = Array.from(
-    document.querySelectorAll<HTMLImageElement>(".prose img"),
-  );
+const box = $<HTMLDialogElement>("#lightbox");
+let photos = Array.from(
+  document.querySelectorAll<HTMLImageElement>(".prose img"),
+);
 let index = 0;
 function show(n: number) {
   index = (n + photos.length) % photos.length;
@@ -57,13 +57,24 @@ function show(n: number) {
   $<HTMLImageElement>("#lightbox img").src = img.src;
   if (!box.open) box.showModal();
 }
-photos.forEach((img, n) => {
-  img.tabIndex = 0;
-  img.loading = "lazy";
-  img.onclick = () => show(n);
-  img.onkeydown = (e) => {
-    if (e.key === "Enter") show(n);
-  };
+function bindPhotos() {
+  photos.forEach((img, n) => {
+    img.tabIndex = 0;
+    img.loading = "lazy";
+    img.onclick = () => show(n);
+    img.onkeydown = (e) => {
+      if (e.key === "Enter") show(n);
+    };
+  });
+}
+bindPhotos();
+document.addEventListener("journal-unlocked", () => {
+  items = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+  photos = Array.from(
+    document.querySelectorAll<HTMLImageElement>(".prose img"),
+  );
+  bindPhotos();
+  track();
 });
 const buttons = box.querySelectorAll("button");
 buttons[0].onclick = () => box.close();
