@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { data: d } = post,
   { Content, headings } = await post.render(),
-  { count, minutes } = stats(post.body);
+  { count, minutes } = stats(post.body || "");
 ---
 
 <Layout title={d.title}>
