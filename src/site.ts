@@ -6,7 +6,7 @@ export const sections = {
   learn: "学习",
   career: "学业与工作",
   thoughts: "思考",
-  about: "关于我",
+  about: "个人简介",
 };
 export const date = (d: Date) =>
   d.toISOString().slice(0, 10).replaceAll("-", ".");

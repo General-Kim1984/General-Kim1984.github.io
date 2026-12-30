@@ -22,7 +22,7 @@ const posts = await getSortedPosts(),
       <Send class="plane" size={28} />
       <img src={site.avatar} alt="" />
     </div>
-    <h2>{site.author || "关于我"}</h2>
+    {site.author && <h2>{site.author}</h2>}
     {site.bio && <p>{site.bio}</p>}
     <div class="stats">
       <a href="/archive/">
