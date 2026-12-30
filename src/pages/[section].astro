@@ -20,7 +20,7 @@ const title = sections[section] || "文章归档";
     <div>
       {section === "about" ? (
         <section class="panel info">
-          <h1>关于我</h1>
+          <h1>{title}</h1>
           {site.about ? <div class="about-text">{site.about}</div> : <>
           <p>{site.bio || "个人简介暂时留白。"}</p>
           <p>这里收录生活、旅行、学习、学业与工作，还有一些思考。</p>
